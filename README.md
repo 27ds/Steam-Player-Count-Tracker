@@ -1,54 +1,65 @@
 # Steam Player Count Tracker
-An application designed to track, store, and visualize player count trends for selected Steam games over time.
+
+This application tracks and stores player count data for selected Steam games.
+
+It visualizes player activity trends over time.
 
 ---
+
 - [Steam Player Count Tracker](#steam-player-count-tracker)
   - [1. Team \& Roles](#1-team--roles)
   - [2. Project Idea \& Architecture Overview](#2-project-idea--architecture-overview)
   - [3. Scope (Project Scope v1.0)](#3-scope-project-scope-v10)
-    - [In Scope](#in-scope)
   - [4. Development Process and Community Rules](#4-development-process-and-community-rules)
   - [5. Setup](#5-setup)
   - [6. Project structure](#6-project-structure)
 
-
-
-
 ## 1. Team & Roles
+
 **Team:** Photonware
-* **Product Owner:** Delia
-* **Scrum Master / Developer:** Thomas
-* **Developer:** Mika
-* **Developer:** Catherine
+
+- **Product Owner:** Delia
+- **Scrum Master / Developer:** Thomas
+- **Developer:** Mika
+- **Developer:** Catherine
 
 ---
 
 ## 2. Project Idea & Architecture Overview
-The objective of this project is to collect and clearly present historical data regarding the player activity and popularity of selected Steam games.
 
-* **Data Source:** [Steam Web API](https://developer.valvesoftware.com/wiki/Steam_Web_API) (Fetches current player counts via API endpoints).
-* **Logic:** A background process queries current player numbers at regular intervals for a defined selection of games and processes the data.
-* **Data Storage:** Received data points are stored in a database alongside a timestamp.
-* **Visualization:** A dashboard/frontend visualizes player count trends across various timeframes (e.g., daily, weekly, or monthly views).
+The objective of this project is to collect historical data on player
+activity and the popularity of selected Steam games.
+The data is displayed in a clear and understandable way.
+
+- **Data Source:** [Steam Web API](https://developer.valvesoftware.com/wiki/Steam_Web_API)
+  (Fetches current player counts via API endpoints).
+- **Logic:** A background process regularly queries current player counts from Steam.  
+  The retrieved data is processed and stored in the database.
+- **Data Storage:** Received data points are stored in a database alongside a timestamp.
+- **Visualization:** A dashboard/frontend visualizes player count trends across various timeframes
+  (e.g., daily, weekly, or monthly views).
 
 ---
 
 ## 3. Scope (Project Scope v1.0)
 
-### In Scope
-* Automated fetching of current player numbers for a predefined list of Steam games (e.g., top 5–10 selected games).
-* Storing history of data points (timestamp, game ID, player count) in a database.
-* Simple visualization (e.g., line chart) of the player count trend per game.
+- Automated fetching of current player numbers for a predefined list of Steam games (e.g., top 5–10 selected games).
+- Storing history of data points (timestamp, game ID, player count) in a database.
+- Simple visualization (e.g., line chart) of the player count trend per game.
 
 ---
 
 ## 4. Development Process and Community Rules
+
 - **Code review:** Every pull request needs at least one approving review before it is merged into `main`.
 - **Branching:** Each issue is worked on in its own branch, named after the issue.
-- **Issue planning:** Every issue has a **priority** (3 - high / 2 - medium / 1 - low) and an estimated **size** (XS / S / M / L / XL).
-- **Definition of Done:** Before an issue can be set to **Ready**, it needs a Definition of Done (DoD): a short checklist of what must be true for the issue to count as finished.
+- **Issue planning:** Every issue has a **priority** (3 - high / 2 - medium / 1 - low) and an estimated -
+ **size** (XS / S / M / L / XL).
+- **Definition of Done:** Before an issue can be set to **Ready**, it needs a Definition of Done (DoD):
+  a short checklist of what must be true for the issue to count as finished.
 
 ## 5. Setup
+
 Before starting docker set credentials:
 
 ```sh
@@ -87,4 +98,3 @@ Steam-Player-Count-Tracker/
 ├── config.conf              # Configuration file (e.g., ports, etc.)
 └── version
 ```
-
