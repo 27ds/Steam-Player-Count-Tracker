@@ -6,8 +6,8 @@
 
 
 def main() -> None:
-    pass
-
+    """Run the application's main entry point."""
+    return
 
 if __name__ == "__main__":
     main()
