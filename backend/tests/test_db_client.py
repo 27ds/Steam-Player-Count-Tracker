@@ -1,3 +1,5 @@
+"""Tests for database operations provided by DBClient."""
+
 import unittest
 from datetime import UTC, datetime
 from string.templatelib import Template
@@ -10,8 +12,10 @@ from src.db_client import DBClient
 
 @patch.dict("os.environ", {"DATABASE_URL": "postgresql://test"})
 class TestDBClient(unittest.TestCase):
+    """Tests for database operations provided by DBClient."""
+
     def _create_client(self, mock_connect: MagicMock) -> tuple[DBClient, MagicMock]:
-        """create a DBClient with a mocked connection and cursor"""
+        """Create a DBClient with a mocked connection and cursor."""
         mock_conn = MagicMock()
         mock_cursor = MagicMock()
         mock_connect.return_value.__enter__.return_value = mock_conn
@@ -22,21 +26,22 @@ class TestDBClient(unittest.TestCase):
         return db, mock_cursor
 
     def _get_query(self, query: Template) -> tuple[str, tuple]:
-        """return the SQL text and the values of a t-string query"""
+        """Return the SQL text and the values of a t-string query."""
         self.assertIsInstance(query, Template)  # fails if an f-string was used
         return "".join(query.strings), query.values
 
     @patch.dict("os.environ", {}, clear=True)
-    def test_init_without_database_url(self):
-        """error if DATABASE_URL is not set"""
+    def test_init_without_database_url(self) -> None:
+        """Error if DATABASE_URL is not set."""
         with self.assertRaises(RuntimeError):
             DBClient()
 
     @patch("src.db_client.psycopg.connect")
-    def test_init_creates_tables(self, mock_connect):
-        """both tables are created on init"""
+    def test_init_creates_tables(self, mock_connect: MagicMock) -> None:
+        """Both tables are created on init."""
         mock_cursor = MagicMock()
-        mock_connect.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value = mock_cursor
+        mock_conn = mock_connect.return_value.__enter__.return_value
+        mock_conn.cursor.return_value.__enter__.return_value = mock_cursor
 
         DBClient()
 
@@ -46,8 +51,8 @@ class TestDBClient(unittest.TestCase):
         self.assertIn("CREATE TABLE IF NOT EXISTS game_infos", sql_calls[1])
 
     @patch("src.db_client.psycopg.connect")
-    def test_add_game_success(self, mock_connect):
-        """game is inserted into the games table"""
+    def test_add_game_success(self, mock_connect: MagicMock) -> None:
+        """Game is inserted into the games table."""
         db, mock_cursor = self._create_client(mock_connect)
 
         db.add_game(730, "Counter-Strike 2")
@@ -57,8 +62,8 @@ class TestDBClient(unittest.TestCase):
         self.assertEqual(values, (730, "Counter-Strike 2"))
 
     @patch("src.db_client.psycopg.connect")
-    def test_add_data_with_time(self, mock_connect):
-        """time is inserted if given"""
+    def test_add_data_with_time(self, mock_connect: MagicMock) -> None:
+        """Time is inserted if given."""
         db, mock_cursor = self._create_client(mock_connect)
         measured_at = datetime(2026, 11, 24, 9, 0, tzinfo=UTC)
 
@@ -69,8 +74,8 @@ class TestDBClient(unittest.TestCase):
         self.assertEqual(values, (730, measured_at, 5000))
 
     @patch("src.db_client.psycopg.connect")
-    def test_get_games_success(self, mock_connect):
-        """normal request"""
+    def test_get_games_success(self, mock_connect: MagicMock) -> None:
+        """Normal request."""
         db, mock_cursor = self._create_client(mock_connect)
         rows = [
             {"game_id": 730, "game_name": "Counter-Strike 2"},
@@ -81,8 +86,8 @@ class TestDBClient(unittest.TestCase):
         self.assertEqual(db.get_games(), rows)
 
     @patch("src.db_client.psycopg.connect")
-    def test_get_games_uses_dict_row(self, mock_connect):
-        """rows are returned as dicts"""
+    def test_get_games_uses_dict_row(self, mock_connect: MagicMock) -> None:
+        """Rows are returned as dicts."""
         db, _ = self._create_client(mock_connect)
         mock_conn = mock_connect.return_value.__enter__.return_value
 
@@ -91,16 +96,16 @@ class TestDBClient(unittest.TestCase):
         mock_conn.cursor.assert_called_with(row_factory=dict_row)
 
     @patch("src.db_client.psycopg.connect")
-    def test_get_games_empty(self, mock_connect):
-        """no games in the database"""
+    def test_get_games_empty(self, mock_connect: MagicMock) -> None:
+        """No games in the database."""
         db, mock_cursor = self._create_client(mock_connect)
         mock_cursor.fetchall.return_value = []
 
         self.assertEqual(db.get_games(), [])
 
     @patch("src.db_client.psycopg.connect")
-    def test_add_data_success(self, mock_connect):
-        """player count is inserted into the game_infos table"""
+    def test_add_data_success(self, mock_connect: MagicMock) -> None:
+        """Player count is inserted into the game_infos table."""
         db, mock_cursor = self._create_client(mock_connect)
 
         db.add_data(730, 5000)
@@ -110,8 +115,8 @@ class TestDBClient(unittest.TestCase):
         self.assertEqual(values, (730, 5000))
 
     @patch("src.db_client.psycopg.connect")
-    def test_add_data_negative_player_count(self, mock_connect):
-        """-1 from a failed steam request is not stored"""
+    def test_add_data_negative_player_count(self, mock_connect: MagicMock) -> None:
+        """-1 from a failed steam request is not stored."""
         db, mock_cursor = self._create_client(mock_connect)
 
         db.add_data(730, -1)
@@ -119,8 +124,8 @@ class TestDBClient(unittest.TestCase):
         mock_cursor.execute.assert_not_called()
 
     @patch("src.db_client.psycopg.connect")
-    def test_get_data_success(self, mock_connect):
-        """normal request"""
+    def test_get_data_success(self, mock_connect: MagicMock) -> None:
+        """Normal request."""
         db, mock_cursor = self._create_client(mock_connect)
         rows = [
             {"time": datetime(2026, 11, 17, 12, 0, tzinfo=UTC), "player_count": 5000},
@@ -137,16 +142,16 @@ class TestDBClient(unittest.TestCase):
         self.assertEqual(values, (730,))
 
     @patch("src.db_client.psycopg.connect")
-    def test_get_data_empty(self, mock_connect):
-        """no data for this game"""
+    def test_get_data_empty(self, mock_connect: MagicMock) -> None:
+        """No data for this game."""
         db, mock_cursor = self._create_client(mock_connect)
         mock_cursor.fetchall.return_value = []
 
         self.assertEqual(db.get_data(730), [])
 
     @patch("src.db_client.psycopg.connect")
-    def test_remove_game_success(self, mock_connect):
-        """game is deleted from the games table"""
+    def test_remove_game_success(self, mock_connect: MagicMock) -> None:
+        """Game is deleted from the games table."""
         db, mock_cursor = self._create_client(mock_connect)
 
         db.remove_game(730)

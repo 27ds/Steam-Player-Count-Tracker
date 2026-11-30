@@ -1,3 +1,6 @@
+"""Initialize the development database with a default set of Steam games."""
+
+import logging
 import time
 
 from db_client import DBClient
@@ -27,9 +30,12 @@ game_id_list: list[int] = [
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    logger = logging.getLogger(__name__)
+
     db_client = DBClient()
     for game_id in game_id_list:
         game_name: str = SteamClient.get_game_name(game_id)
         db_client.add_game(game_id, game_name)
-        print(f"add {game_id}\t{game_name}")
+        logger.info("add %s\t%s", game_id, game_name)
         time.sleep(2)
