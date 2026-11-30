@@ -1,4 +1,6 @@
-from flask import Flask, jsonify, request
+"""Flask API endpoints for the Steam Player Count Tracker."""
+
+from flask import Flask, Response, jsonify
 
 from db_client import DBClient
 from steam_client import SteamClient
@@ -7,7 +9,7 @@ from steam_client import SteamClient
 class APIApp:
     """Flask API application."""
 
-    def __init__(self, db_client=None) -> None:
+    def __init__(self, db_client: DBClient | None = None) -> None:
         self.app = Flask(__name__)
 
         self.db_client = db_client if db_client is not None else DBClient()
@@ -48,7 +50,7 @@ class APIApp:
             methods=["GET"],
         )
 
-    def health(self):
+    def health(self) -> Response:
         """Health check endpoint."""
         return jsonify(
             {
@@ -57,7 +59,7 @@ class APIApp:
             }
         )
 
-    def get_game(self, game_id: int):
+    def get_game(self, game_id: int) -> Response | tuple[Response, int]:
         """Return game information."""
         game_name = SteamClient.get_game_name(game_id)
 
@@ -80,8 +82,9 @@ class APIApp:
             }
         )
 
-    def get_count(self, game_id: int):
+    def get_count(self, game_id: int) -> Response | tuple[Response, int]:
         """Return player count."""
+        # pyrefly: ignore[missing-attribute]
         player_count = SteamClient.get_current_player(game_id)
 
         if player_count == -1:
@@ -103,7 +106,7 @@ class APIApp:
             }
         )
 
-    def add_game(self):
+    def add_game(self) -> Response:
         """Placeholder for adding a game."""
         return jsonify(
             {
@@ -112,7 +115,7 @@ class APIApp:
             }
         )
 
-    def remove_game(self, game_id: int):
+    def remove_game(self, game_id: int) -> Response:
         """Placeholder for removing a game."""
         return jsonify(
             {
@@ -124,4 +127,4 @@ class APIApp:
 
 if __name__ == "__main__":
     api = APIApp()
-    api.app.run(host="0.0.0.0", port=5000, debug=True)
+    api.app.run(host="127.0.0.1", port=5000, debug=True)
