@@ -1,3 +1,5 @@
+"""Database client for storing Steam player count data in PostgreSQL."""
+
 import os
 from datetime import UTC, datetime
 
@@ -19,15 +21,12 @@ class DBClient:
         return psycopg.connect(self._dsn)
 
     def _create_tables(self) -> None:
+        """Create the two tables.
+
+        Games table: game_id and game_name.
+
+        Game_infos table: game_id, time and player_count.
         """
-        create the two tables
-
-        games table: game_id and game_name
-
-        game_infos table: game_id, time and player_count
-
-        """
-
         with self._db_connect() as conn, conn.cursor() as cur:
             cur.execute(
                 """
@@ -51,8 +50,7 @@ class DBClient:
             )
 
     def add_game(self, game_id: int, game_name: str) -> None:
-        """
-        add game to game table
+        """Add a game to the games table.
 
         Args:
             game_id: The ID of the Steam game.
@@ -65,8 +63,7 @@ class DBClient:
             )
 
     def get_games(self) -> list[dict[str, int | str]]:
-        """
-        Get all games from the games table.
+        """Get all games from the games table.
 
         Returns:
         A list of games, e.g. [{"game_id": 526870, "game_name": "Satisfactory"}].
@@ -103,8 +100,7 @@ class DBClient:
                 )
 
     def get_data(self, game_id: int) -> list[dict[str, datetime | int]]:
-        """
-        Get game data ex. a player count for a game, from the game_infos table.
+        """Get game data ex. a player count for a game, from the game_infos table.
 
         Args:
             game_id: The ID of the Steam game.
@@ -119,8 +115,7 @@ class DBClient:
             return cur.fetchall()
 
     def remove_game(self, game_id: int) -> None:
-        """
-        Remove a game and all its game infos ex. player count.
+        """Remove a game and all its game infos ex. player count.
 
         Args:
             game_id: The ID of the Steam game.
