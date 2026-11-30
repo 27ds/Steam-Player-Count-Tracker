@@ -1,10 +1,13 @@
-.PHONY: backend-build backend-up backend-down backend-lint backend-typecheck frontend-build frontend-up frontend-down
+.PHONY: backend-build backend-up backend-down backend-lint backend-typecheck frontend-build frontend-up frontend-down doku-build doku-lint doku-spellchecking
 
 # ===============================================================
 # BACKEND
 # ===============================================================
 backend-build:
 	docker compose -f ./backend/docker-compose.yaml build
+
+backend-build-dev:
+	docker compose -f ./backend/docker-compose.yaml -f ./backend/docker-compose.dev.yaml build
 
 backend-up:
 	docker compose -f ./backend/docker-compose.yaml up -d
@@ -14,6 +17,9 @@ backend-down:
 
 backend-shell:
 	docker compose -f ./backend/docker-compose.yaml run --rm app bash
+
+backend-init_default_games:
+	docker compose -f ./backend/docker-compose.yaml run --rm app python src/init_db_for_dev.py
 
 backend-format:
 	docker compose -f ./backend/docker-compose.yaml run --rm --no-deps app ruff format src
@@ -49,3 +55,20 @@ frontend-up:
 frontend-down:
 	docker compose -f ./frontend/docker-compose.yaml down
 
+
+# ===============================================================
+# DOKU
+# ===============================================================
+doku-build:
+	docker build -f tools/markdown/Dockerfile -t md-check .
+
+doku-lint:
+	docker run --rm -v "$$PWD:/workspace" md-check markdownlint-cli2 \
+		"**/*.md" "#**/.github/pull_request_template.md"
+
+doku-spellchecking:
+	docker run --rm -v "$$PWD:/workspace" -w /workspace md-check cspell lint \
+		--config /workspace/tools/markdown/cspell.json \
+		"**/*.md"
+
+doku-check: doku-lint doku-spellchecking
