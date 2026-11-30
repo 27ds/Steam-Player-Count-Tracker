@@ -4,7 +4,7 @@ on:
   push:
     branches: ["**"]
     paths:
-      - "**.py"
+      - "**/*.py"
   workflow_dispatch:
 
 permissions:
