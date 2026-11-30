@@ -1,5 +1,6 @@
 """Database client for storing Steam player count data in PostgreSQL."""
 
+import logging
 import os
 from datetime import UTC, datetime
 
@@ -59,7 +60,8 @@ class DBClient:
         """
         with self._db_connect() as conn, conn.cursor() as cur:
             cur.execute(
-                t"INSERT INTO games (game_id, game_name) VALUES ({game_id}, {game_name})"
+                t"INSERT INTO games (game_id, game_name) "
+                t"VALUES ({game_id}, {game_name})"
             )
 
     def get_games(self) -> list[dict[str, int | str]]:
@@ -129,11 +131,15 @@ class DBClient:
 
 
 if __name__ == "__main__":
+
+    logging.basicConfig(level=logging.INFO)
+    logger = logging.getLogger(__name__)
+
     # local test
     game_id = 526870  # Satisfactory
 
     db = DBClient()
-    print("Database initialized, tables created.")
+    logger.info("Database initialized, tables created.")
 
     db.remove_game(game_id)  # clean up from previous test runs
     db.add_game(game_id, "Satisfactory")
@@ -146,8 +152,8 @@ if __name__ == "__main__":
     db.add_data(730, 5000, measured_at)
     db.add_data(526870, 9396, measured_at)  # two rows, same timestamp
 
-    print(f"Games: {db.get_games()}")
-    print(f"Data: {db.get_data(game_id)}")
+    logger.info("Games: %s", db.get_games())
+    logger.info("Data: %s", db.get_data(game_id))
 
     db.remove_game(game_id)
-    print(f"Games after remove: {db.get_games()}")
+    logger.info("Games after remove: %s", db.get_games())
