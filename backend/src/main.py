@@ -10,5 +10,6 @@ def main() -> None:
     """Run the application's main."""
     return
 
+
 if __name__ == "__main__":
     main()
