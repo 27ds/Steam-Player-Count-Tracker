@@ -103,4 +103,5 @@ Steam-Player-Count-Tracker/
 
 ## AI Usage
 
-The documentation was originally written manually and subsequently refined with AI assistance to optimize its structure, grammar, and clarity.
+The documentation was originally written manually and subsequently refined with AI
+assistance to optimize its structure, grammar, and clarity.
