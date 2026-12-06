@@ -4,6 +4,13 @@ This application tracks and stores player count data for selected Steam games.
 
 It visualizes player activity trends over time.
 
+> [!NOTE]
+> This is a school project for learning Git and software engineering.
+> This project will not be maintained after the semester, and issues or
+> pull requests from external contributors cannot be considered because
+> it is a graded assignment. If you like our project, feel free to fork it
+> and work on your own fork.
+
 ---
 
 - [Steam Player Count Tracker](#steam-player-count-tracker)
