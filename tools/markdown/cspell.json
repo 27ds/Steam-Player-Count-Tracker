@@ -1,10 +1,13 @@
 {
     "language": "en,de",
     "words": [
+        "Buildx",
         "Mika",
         "Photonware",
         "Pyrefly",
         "Ruff",
+        "healthcheck",
+        "isready",
         "doku",
         "pyproject"
     ],
