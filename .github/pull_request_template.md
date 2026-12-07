@@ -5,11 +5,12 @@
 -
 
 ## Testing
-- [ ] `make backend-format`     (Ruff formating passed)
-- [ ] `make backend-lint`       (Ruff check passed)
-- [ ] `make backend-typecheck`  (Pyrefly check passed)
-- [ ] Tested locally with `make backend-build && make backend-up`
-- [ ] Unit / API tests `make backend-unittest`
+- [ ] `make backend-format`     Ruff formating passed
+- [ ] `make backend-lint`       Ruff check passed
+- [ ] `make backend-typecheck`  Pyrefly check passed
+- [ ] `make backend-build && make backend-up`   Tested locally
+- [ ] `make backend-unittest`   Unit / API tests passed
+- [ ] `make doku-check`         Markdown linting and spellchecking passed
 
 ## Notes
 -
