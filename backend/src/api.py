@@ -1,17 +1,19 @@
 from flask import Flask, jsonify, request
+from collections.abc import Callable
 
-from db_client import DBClient
-from steam_client import SteamClient
+# Pointer for the main programm
+GetGamesHandler = Callable[[int], str]
 
 
 class APIApp:
     """Flask API application."""
 
-    def __init__(self, db_client=None) -> None:
+    def __init__(
+        self,
+        on_get_game: GetGamesHandler,
+    ) -> None:
         self.app = Flask(__name__)
-
-        self.db_client = db_client if db_client is not None else DBClient()
-        self.steam_client = SteamClient()
+        self._on_get_game = on_get_game
 
         self.app.add_url_rule(
             "/api/get_game/<int:game_id>",
@@ -34,12 +36,12 @@ class APIApp:
             methods=["DELETE"],
         )
 
-        self.app.add_url_rule(
-            "/api/get_count/<int:game_id>",
-            "get_count",
-            self.get_count,
-            methods=["GET"],
-        )
+        # self.app.add_url_rule(
+        #     "/api/get_count/<int:game_id>",
+        #     "get_count",
+        #     self.get_count,
+        #     methods=["GET"],
+        # )
 
         self.app.add_url_rule(
             "/api/health",
@@ -59,7 +61,7 @@ class APIApp:
 
     def get_game(self, game_id: int):
         """Return game information."""
-        game_name = SteamClient.get_game_name(game_id)
+        game_name = self._on_get_game(game_id)
 
         if game_name == "":
             return jsonify(
@@ -80,28 +82,28 @@ class APIApp:
             }
         )
 
-    def get_count(self, game_id: int):
-        """Return player count."""
-        player_count = SteamClient.get_current_player(game_id)
-
-        if player_count == -1:
-            return jsonify(
-                {
-                    "status": "error",
-                    "message": "Game not found",
-                    "game_id": game_id,
-                }
-            ), 404
-
-        return jsonify(
-            {
-                "status": "success",
-                "data": {
-                    "game_id": game_id,
-                    "player_count": player_count,
-                },
-            }
-        )
+    # def get_count(self, game_id: int):
+    #     """Return player count."""
+    #     player_count = SteamClient.get_current_player(game_id)
+    #
+    #     if player_count == -1:
+    #         return jsonify(
+    #             {
+    #                 "status": "error",
+    #                 "message": "Game not found",
+    #                 "game_id": game_id,
+    #             }
+    #         ), 404
+    #
+    #     return jsonify(
+    #         {
+    #             "status": "success",
+    #             "data": {
+    #                 "game_id": game_id,
+    #                 "player_count": player_count,
+    #             },
+    #         }
+    #     )
 
     def add_game(self):
         """Placeholder for adding a game."""
