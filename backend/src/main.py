@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Application main file of Steam Player Count Tracker."""
 
-import datetime
 import logging
 import signal
 import threading
 import tomllib
+from datetime import datetime, UTC
 from pathlib import Path
 from types import FrameType
 
@@ -17,51 +17,58 @@ logger = logging.getLogger(__name__)
 stop_event = threading.Event()
 
 
+def game_exists(db: DBClient, game_id: int) -> bool:
+    """Placeholder do in db_client."""
+    stored_games = get_stored_game_ids(db)
+    return game_id in stored_games
+
+
 def handle_sigterm(_signum: int, _frame: FrameType | None) -> None:
     """Set stop_event to exit while loop."""
     stop_event.set()
 
 
-def db_feader_worker(db: DBClient, interval_seconds: int) -> None:
-    """Runns in a interval and add data to db."""
-    logger.info("Start chrown job do add data every %s s.", interval_seconds)
-    while not stop_event.is_set():
-        stored_games_ids = get_stored_game_ids(db)
-
-        # use same timestamp vo avoid diffrent colums
-        time_stamp = datetime.datetime.now(datetime.UTC)
-        for game_id in stored_games_ids:
-            current_player_count = SteamClient.get_current_player_count(game_id)
-            db.add_data(game_id, current_player_count, time_stamp)
-            logger.info(
-                "Add Game: %s, current player: %s", game_id, current_player_count
-            )
-
-            # 1s timeout to avoid "HTTP 429 (Too Many Requests)"
-            if stop_event.wait(timeout=1):
-                break
-
-        if stop_event.wait(timeout=interval_seconds):
-            break
-
-
 def get_stored_game_ids(db: DBClient) -> list[int]:
-    """Returns game_ids as list."""
+    """Get all game_ids from the DB.
+
+    Args:
+        db: db_client instance.
+
+    Returns:
+        list[int]: A list with game_ids.
+
+    """
     stored_games: list[int] = []
     for game in db.get_games():
         stored_games.append(int(game["game_id"]))
     return stored_games
 
 
-def add_new_game(db: DBClient, game_id: int) -> None:
-    """Add a new game to db and get name."""
-    stored_games = get_stored_game_ids(db)
-    if game_id in stored_games:
-        logger.info("Game %s is already in db.", game_id)
-        return
+def worker_data_updater(db: DBClient, interval_seconds: int) -> None:
+    """Runns in a interval to get player data and add them to db.
 
-    game_name: str = SteamClient.get_game_name(game_id)
-    db.add_game(game_id, game_name)
+    Args:
+        db: db_client instance.
+        interval_seconds: Time in witch the data shoud be updatet.
+    """
+    logger.info("Start chrown job do add data every %s s.", interval_seconds)
+    while not stop_event.is_set():
+        stored_games_ids = get_stored_game_ids(db)
+
+        # use same timestamp vo avoid diffrent colums
+        time_stamp = datetime.now(UTC)
+        for game_id in stored_games_ids:
+            current_player_count = SteamClient.get_current_player_count(game_id)
+            db.add_data(game_id, current_player_count, time_stamp)
+
+            # 1s timeout to avoid "HTTP 429 (Too Many Requests)"
+            if stop_event.wait(timeout=1):
+                break
+
+        logger.info("Updatet %s games.", len(stored_games_ids))
+
+        if stop_event.wait(timeout=interval_seconds):
+            break
 
 
 class HandleAPI:
@@ -70,12 +77,70 @@ class HandleAPI:
     def __init__(self, db: DBClient) -> None:
         self.db = db
 
-    def get_game(self, game_id: int) -> str:
-        """Returns the game name."""
-        for game in self.db.get_games():
-            if game_id == int(game["game_id"]):
-                return str(game["game_name"])
-        return ""
+    def get_games(self) -> list[dict[str, int | str]]:
+        """Read DB and return the data to API.
+
+        Returns:
+            list[dict]: [{game_id, game_name}]
+        """
+        return self.db.get_games()
+
+    def add_game(self, game_id: int) -> bool:
+        """Add a new game with name to DB.
+
+        Args:
+            game_id: ID of the game to add.
+
+        Returns:
+            bool: status if the operation succeded.
+        """
+        if game_exists(self.db, game_id):
+            logger.warning("Game %s is already in db.", game_id)
+            return False
+
+        game_name: str = SteamClient.get_game_name(game_id)
+        self.db.add_game(game_id, game_name)
+        logger.info("Addet Game %s: %s to db.", game_id, game_name)
+        return True
+
+    def remove_game(self, game_id: int) -> bool:
+        """Removs a game from the DB.
+
+        Args:
+            db: db_client instance.
+            game_id: ID of the game to add.
+
+        Returns:
+            bool: status if the operation succeded.
+        """
+        if not game_exists(self.db, game_id):
+            logger.warning("Game %s is already removd from db.", game_id)
+            return False
+
+        self.db.remove_game(game_id)
+        logger.info("Removed Game %s from DB.", game_id)
+        return True
+
+    def get_data(self, game_id: int) -> list[dict[str, datetime | int]]:
+        """Removs a game from the DB.
+
+        Args:
+            db: db_client instance.
+            game_id: ID of the game to add.
+
+        Returns:
+            bool: status if the operation succeded.
+        """
+        return self.db.get_data(game_id)
+
+    def healt_check(self) -> bool:
+        """Try to read DB for healt_check.
+
+        Returns:
+            bool: status if the programm is healty.
+        """
+        # TODO: add healt_check
+        return True
 
 
 def main() -> None:
@@ -99,17 +164,29 @@ def main() -> None:
     db = DBClient()
     logger.info("DB connectet")
 
+    handle_api = HandleAPI(db)
+
+    api = APIApp(
+        handle_api.get_games,
+        handle_api.add_game,
+        handle_api.remove_game,
+        handle_api.get_data,
+        handle_api.healt_check,
+    )
+
+    logger.info("API initet")
+
     if config["games"]["init_default_list"]:
         logger.info("load_default_games")
 
         for game_id in config["games"]["default_game_id_list"]:
-            add_new_game(db, game_id)
+            handle_api.add_game(game_id)
         logger.info(
             "sucsecflly addet %s games", len(config["games"]["default_game_id_list"])
         )
 
     threading.Thread(
-        target=db_feader_worker,
+        target=worker_data_updater,
         args=(
             db,
             config["update_intervall"],
@@ -117,8 +194,7 @@ def main() -> None:
         daemon=True,
     ).start()
 
-    handle_api = HandleAPI(db)
-    api = APIApp(handle_api.get_game)
+    logger.info("Starting websocket")
     api.app.run(host="0.0.0.0", port=5000, debug=True)
 
 

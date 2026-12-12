@@ -1,8 +1,14 @@
-from flask import Flask, jsonify, request
+from datetime import datetime
 from collections.abc import Callable
+from flask import Flask, jsonify, request
 
-# Pointer for the main programm
-GetGamesHandler = Callable[[int], str]
+# Pointer definition for the main programm
+GetGamesHandler = Callable[[], list[dict]]  # list: [{game_id, game_name}]
+AddGameHandler = Callable[[int], bool]  # game_id, returns feedback
+RemoveGameHandler = Callable[[int], bool]  # game_id, returns feedback
+# [{time, player_count}]
+GetDataHandler = Callable[[int], list[dict[str, datetime | int]]]
+HealthHandler = Callable[[], bool]  # returns True if healthy
 
 
 class APIApp:
