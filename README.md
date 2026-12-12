@@ -4,6 +4,13 @@ This application tracks and stores player count data for selected Steam games.
 
 It visualizes player activity trends over time.
 
+> [!NOTE]
+> This is a school project for learning Git and software engineering.
+> This project will not be maintained after the semester, and issues or
+> pull requests from external contributors cannot be considered because
+> it is a graded assignment. If you like our project, feel free to fork it
+> and work on your own fork.
+
 ---
 
 - [Steam Player Count Tracker](#steam-player-count-tracker)
@@ -33,7 +40,7 @@ The data is displayed in a clear and understandable way.
 
 - **Data Source:** [Steam Web API](https://developer.valvesoftware.com/wiki/Steam_Web_API)
   (Fetches current player counts via API endpoints).
-- **Logic:** A background process regularly queries current player counts from Steam.  
+- **Logic:** A background process regularly queries current player counts from Steam.
   The retrieved data is processed and stored in the database.
 - **Data Storage:** Received data points are stored in a database alongside a timestamp.
 - **Visualization:** A dashboard/frontend visualizes player count trends across various timeframes
@@ -98,3 +105,10 @@ Steam-Player-Count-Tracker/
 ├── config.conf              # Configuration file (e.g., ports, etc.)
 └── version
 ```
+
+---
+
+## AI Usage
+
+The documentation was originally written manually and subsequently refined with AI
+assistance to optimize its structure, grammar, and clarity.

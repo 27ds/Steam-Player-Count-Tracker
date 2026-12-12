@@ -1,11 +1,15 @@
 {
     "language": "en,de",
     "words": [
-        "Photonware",
+        "Buildx",
         "Mika",
-        "pyproject",
+        "Photonware",
         "Pyrefly",
-        "Ruff"
+        "Ruff",
+        "healthcheck",
+        "isready",
+        "doku",
+        "pyproject"
     ],
     "ignorePaths": [
         "__pycache__/**"

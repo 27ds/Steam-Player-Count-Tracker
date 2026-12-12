@@ -1,7 +1,9 @@
 # Steam Player Count Tracker Architecture
 
 ## Context Diagram
+
 This diagram shows the interaction between the user, the Steam Player Count Tracker system, and the external Steam API.
+
 ```mermaid
 flowchart TD
     User[User]
@@ -13,7 +15,10 @@ flowchart TD
 ```
 
 ## Container Diagram
-This diagram shows the deployment structure of the application. The system consists of three separate Docker containers for the frontend, backend, and database.
+
+This diagram shows the deployment structure of the application. The system consists of three separate
+Docker containers for the frontend, backend, and database.
+
 ```mermaid
 flowchart TD
     User[User]
@@ -40,7 +45,10 @@ flowchart TD
 ```
 
 ## Component Diagram
-This diagram shows the internal structure of the backend container and how the different components communicate with each other and external services.
+
+This diagram shows the internal structure of the backend container and how the different components
+communicate with each other and external services.
+
 ```mermaid
 flowchart TD
     Frontend[Frontend]
